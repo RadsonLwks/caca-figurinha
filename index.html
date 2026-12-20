@@ -58,6 +58,10 @@ footer p{margin:4px 0}
 .cell .st{width:100%}
 .wa{position:absolute;right:6px;bottom:6px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#25d366;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25);padding:0}
 .wa[disabled]{opacity:.6}
+.tipo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tipo label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:14px;cursor:pointer}
+.tipo input{width:18px;height:18px;accent-color:var(--pink)}
+.ok{display:inline-block;background:#1d9bf0;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 7px;margin-left:4px}
 .giphy{display:inline-flex;align-items:center;gap:8px;background:#121212;color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;text-decoration:none;font-size:15px}
 .giphy i{display:inline-block;width:14px;height:18px;background:linear-gradient(#00ff99,#00ccff,#9933ff,#ff6666,#fff35c);border-radius:2px}
 dialog{border:3px solid var(--line);border-radius:26px;padding:20px;width:min(460px,calc(100% - 24px));background:var(--card);color:var(--ink)}
@@ -100,6 +104,10 @@ dialog h3{text-align:center;font-size:22px;margin:10px 0 2px}
     <input id="q" type="search" placeholder="Procure: bom dia, kkkk, sextou..." aria-label="Procurar figurinha" maxlength="50" autocomplete="off">
     <button type="submit">Caçar</button>
   </form>
+  <div class="tipo" role="radiogroup" aria-label="Onde procurar">
+    <label><input type="radio" name="tipo" id="tipoTudo" value="busca" checked> Todas as figurinhas</label>
+    <label><input type="radio" name="tipo" id="tipoArt" value="artista"> Só de artistas (canais oficiais)</label>
+  </div>
 </header>
 
 <main>
@@ -194,6 +202,7 @@ function card(s,i){
   const fw=s.images&&s.images.fixed_width||{};
   im.src=fw.webp||fw.url||"";im.alt="";im.loading="lazy";im.width=200;
   b.appendChild(im);
+  if(s.user&&s.user.is_verified){const o=document.createElement("span");o.className="ok";o.style.cssText="position:absolute;top:6px;right:6px;margin:0";o.textContent="✓ oficial";b.appendChild(o);}
   return celula(b,"i",i);
 }
 function celula(b,tipo,k){
@@ -206,21 +215,24 @@ function celula(b,tipo,k){
 async function carregar(novo){
   if(novo){offset=0;itens=[];$("grid").innerHTML="";}
   $("more").hidden=true;$("status").textContent="Caçando figurinhas...";
-  $("titulo").textContent=modo.tipo==="alta"?"Em alta agora":"Figurinhas de \u201c"+modo.q+"\u201d";
+  $("titulo").textContent=modo.tipo==="alta"?"Em alta agora":modo.tipo==="artista"?"Artista: \u201c"+modo.q+"\u201d":"Figurinhas de \u201c"+modo.q+"\u201d";
   try{
     const p={limit:PAGE,offset,rating:"r",bundle:"messaging_non_clips"};
     let res;
     if(modo.tipo==="alta"){p.country_code="BR";res=await api("stickers/trending",p);}
+    else if(modo.tipo==="artista"){p.q=modo.q;p.limit=50;res=await api("stickers/search",p);}
     else{p.q=modo.q;p.lang="pt";res=await api("stickers/search",p);}
-    const novos=(res.d.data||[]).filter(s=>s.images);
+    const brutos=(res.d.data||[]).filter(s=>s.images);
+    const novos=modo.tipo==="artista"?brutos.filter(s=>s.user&&s.user.is_verified):brutos;
     const base=itens.length;
     itens=itens.concat(novos);
     novos.forEach((s,k)=>$("grid").appendChild(card(s,base+k)));
-    offset+=novos.length;
+    offset+=modo.tipo==="artista"?brutos.length:novos.length;
     $("quando").textContent="Atualizado às "+hora(res.t);
-    $("status").textContent=itens.length?"":"Nenhuma figurinha achada. Tente outra palavra.";
+    $("status").textContent=itens.length?"":modo.tipo==="artista"?"Não achei canal oficial desse artista no GIPHY. Tente o nome escrito de outro jeito, ou toque em Ver mais.":"Nenhuma figurinha achada. Tente outra palavra.";
     const total=res.d.pagination&&res.d.pagination.total_count||0;
-    $("more").hidden=!(novos.length===PAGE&&offset<Math.min(total||500,500));
+    const lote=modo.tipo==="artista"?50:PAGE;
+    $("more").hidden=!(brutos.length===lote&&offset<Math.min(total||500,500));
   }catch(e){
     $("status").textContent=e.code==="limite"?"Muita gente caçando agora. Tente de novo daqui a pouco.":e.code==="chave"?"A chave do GIPHY não foi aceita. Confira o arquivo config.js.":"Não deu para buscar agora. Confira a internet e tente de novo.";
   }
@@ -237,9 +249,10 @@ $("chips").addEventListener("click",e=>{
   modo={tipo:b.dataset.tipo,q:b.dataset.q};drawChips();
   if(KEY)carregar(true);
 });
+for(const r of document.querySelectorAll('input[name=tipo]'))r.addEventListener("change",()=>{$("q").placeholder=$("tipoArt").checked?"Nome do artista ou do canal":"Procure: bom dia, kkkk, sextou...";$("q").focus();});
 $("busca").addEventListener("submit",e=>{
   e.preventDefault();const q=$("q").value.trim().slice(0,50);if(!q)return;
-  modo={tipo:"busca",q};drawChips();if(KEY)carregar(true);
+  modo={tipo:$("tipoArt").checked?"artista":"busca",q};drawChips();if(KEY)carregar(true);
 });
 $("more").addEventListener("click",()=>carregar(false));
 
@@ -252,7 +265,8 @@ const abrir=e=>{
   $("dimg").src=o.webp||o.url||fw.url;$("dimg").alt=cur.title||"Figurinha";
   $("dtitle").textContent=(cur.title||"Figurinha").replace(/\s*Sticker by .*$/i,"").replace(/\s*Sticker$/i,"")||"Figurinha";
   const autor=cur.user&&cur.user.display_name||cur.username||"";
-  $("dby").textContent=cur.nossa?"Feita pelo Caça-figurinha":autor?"Feita por "+autor+", no GIPHY":"Do GIPHY";
+  const oficial=!!(cur.user&&cur.user.is_verified);
+  $("dby").textContent=cur.nossa?"Feita pelo Caça-figurinha":autor?(oficial?"Canal oficial de "+autor+" no GIPHY":"Feita por "+autor+", no GIPHY"):"Do GIPHY";
   const link=/^https:\/\//.test(cur.url||"")?cur.url:"https://giphy.com";
   $("giphyLink").href=link;
   $("giphyLink").textContent=cur.nossa?"Abrir imagem":"Abrir no GIPHY";
