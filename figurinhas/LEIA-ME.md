@@ -3,6 +3,7 @@
 Cada pasta aqui dentro é um pack. Exemplo: figurinhas/bom-dia/ vira o pack "bom dia".
 Arquivos soltos aqui mesmo aparecem no pack "Avulsas".
 Formatos: PNG, JPG, GIF ou WEBP. Aparecem no site em até 30 minutos.
+Quando alguém baixa ou manda uma figurinha do pack, o site põe a marquinha "Caça-figurinha" num canto. Os seus arquivos aqui não mudam. GIF animado vai sem marca, para não perder a animação.
 
 ## Como subir um pack inteiro de uma vez
 1. No GitHub, abra o repositório caca-figurinha e entre na pasta figurinhas.

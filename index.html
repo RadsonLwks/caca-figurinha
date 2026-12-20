@@ -265,6 +265,20 @@ $("packs").addEventListener("click",e=>{const z=e.target.closest(".baixar");if(z
 $("close").addEventListener("click",()=>$("dlg").close());
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close();});
 
+async function marca(blob){
+  if(!blob||/gif/i.test(blob.type))return blob;
+  try{
+    const bmp=await createImageBitmap(blob);
+    const c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;
+    const x=c.getContext("2d");x.drawImage(bmp,0,0);
+    const sz=Math.max(12,Math.round(Math.min(c.width,c.height)*0.055));
+    x.font="800 "+sz+"px Nunito, Arial, sans-serif";x.textAlign="right";x.textBaseline="bottom";
+    x.globalAlpha=.85;x.lineJoin="round";x.lineWidth=Math.max(2,sz/5);x.strokeStyle="#1b1b1b";x.fillStyle="#fff";
+    const px=c.width-sz*0.5,py=c.height-sz*0.35;
+    x.strokeText("Caça-figurinha",px,py);x.fillText("Caça-figurinha",px,py);
+    return await new Promise(ok=>c.toBlob(b=>ok(b||blob),"image/png"));
+  }catch(e){return blob;}
+}
 async function mandar(s,el){
   if(!s)return;
   if(el)el.disabled=true;
@@ -272,7 +286,8 @@ async function mandar(s,el){
   const src=s.nossa?s.images.original.url:((s.images.fixed_width||{}).url||(s.images.original||{}).url);
   try{
     if(navigator.canShare&&src){
-      const r=await fetch(src);const blob=await r.blob();
+      const r=await fetch(src);let blob=await r.blob();
+      if(s.nossa)blob=await marca(blob);
       const tipo=blob.type||"image/gif";const ext=(tipo.split("/")[1]||"gif").replace("jpeg","jpg");
       const f=new File([blob],"figurinha."+ext,{type:tipo});
       if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});if(el)el.disabled=false;return;}
@@ -336,7 +351,7 @@ async function baixarPack(pi,bt){
   const antes=bt.textContent;bt.disabled=true;bt.textContent="Preparando...";
   try{
     const JSZip=await carregaZip();const zip=new JSZip();
-    for(const k of pack.itens){const s=nossas[k];const r=await fetch(s.url);if(!r.ok)throw 0;zip.file(s.arquivo,await r.blob());}
+    for(const k of pack.itens){const s=nossas[k];const r=await fetch(s.url);if(!r.ok)throw 0;const b=await marca(await r.blob());const nome=/png/.test(b.type)?s.arquivo.replace(/\.[^.]+$/,".png"):s.arquivo;zip.file(nome,b);}
     const blob=await zip.generateAsync({type:"blob"});
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="pack-"+pack.pasta+".zip";document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
