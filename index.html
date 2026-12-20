@@ -43,6 +43,13 @@ main{background:var(--soft);border-top:3px solid var(--line);padding:22px 0 40px
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 footer{padding:22px 0 30px;font-size:14px}
 footer p{margin:4px 0}
+#idade{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(20,16,40,.82);padding:16px}
+#idade[hidden]{display:none}
+#idade .box{text-align:center}
+#idade .n{font-family:"Baloo 2";font-weight:800;font-size:64px;line-height:1;color:var(--pink)}
+#idade .bt{display:grid;gap:10px;margin-top:14px}
+#idade button,#idade a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:2px solid var(--line);font:800 16px Nunito,sans-serif;color:var(--ink);background:var(--card);text-decoration:none;cursor:pointer}
+#idade .sim{background:var(--pink);border-color:var(--pink);color:#fff}
 .giphy{display:inline-flex;align-items:center;gap:8px;background:#121212;color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;text-decoration:none;font-size:15px}
 .giphy i{display:inline-block;width:14px;height:18px;background:linear-gradient(#00ff99,#00ccff,#9933ff,#ff6666,#fff35c);border-radius:2px}
 dialog{border:3px solid var(--line);border-radius:26px;padding:20px;width:min(460px,calc(100% - 24px));background:var(--card);color:var(--ink)}
@@ -62,10 +69,22 @@ dialog h3{text-align:center;font-size:22px;margin:10px 0 2px}
 <script src="config.js"></script>
 </head>
 <body>
+<div id="idade" role="dialog" aria-modal="true" aria-labelledby="idadeT" hidden>
+  <div class="box">
+    <div class="n">+18</div>
+    <h3 id="idadeT">Site para maiores de 18 anos</h3>
+    <p>Aqui tem figurinhas com humor adulto. Continue só se você tiver 18 anos ou mais.</p>
+    <div class="bt">
+      <button class="sim" id="maior">Tenho 18 anos ou mais</button>
+      <a href="https://www.google.com">Sair</a>
+    </div>
+  </div>
+</div>
+
 <header class="wrap">
   <div class="top">
     <span class="logo">Caça-figurinha</span>
-    <span class="badge">Grátis e sem cadastro</span>
+    <span class="badge">Grátis · +18</span>
   </div>
   <h1>As figurinhas que todo mundo está mandando agora</h1>
   <p class="lead">A gente caça no GIPHY o que está em alta. Toque numa figurinha e mande no WhatsApp.</p>
@@ -92,7 +111,7 @@ dialog h3{text-align:center;font-size:22px;margin:10px 0 2px}
 <footer class="wrap">
   <p><a class="giphy" href="https://giphy.com" target="_blank" rel="noopener"><i></i>Powered by GIPHY</a></p>
   <p>Todas as figurinhas vêm do GIPHY e continuam lá. Toque numa delas para ver quem fez.</p>
-  <p>Mostramos só figurinhas com classificação livre.</p>
+  <p>Site para maiores de 18 anos. Pode ter humor adulto.</p>
 </footer>
 
 <dialog id="dlg" aria-labelledby="dtitle">
@@ -170,7 +189,7 @@ async function carregar(novo){
   $("more").hidden=true;$("status").textContent="Caçando figurinhas...";
   $("titulo").textContent=modo.tipo==="alta"?"Em alta agora":"Figurinhas de \u201c"+modo.q+"\u201d";
   try{
-    const p={limit:PAGE,offset,rating:"g",bundle:"messaging_non_clips"};
+    const p={limit:PAGE,offset,rating:"r",bundle:"messaging_non_clips"};
     let res;
     if(modo.tipo==="alta"){p.country_code="BR";res=await api("stickers/trending",p);}
     else{p.q=modo.q;p.lang="pt";res=await api("stickers/search",p);}
@@ -239,6 +258,11 @@ $("share").addEventListener("click",async()=>{
 $("copy").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText($("giphyLink").href);msg("Link copiado! Cole na conversa.");}catch(e){msg("Não consegui copiar aqui.");}
 });
+
+const IDADE="cf:18";
+let ok18=false;try{ok18=localStorage.getItem(IDADE)==="sim";}catch(e){}
+if(!ok18){$("idade").hidden=false;$("maior").focus();}
+$("maior").addEventListener("click",()=>{try{localStorage.setItem(IDADE,"sim");}catch(e){}$("idade").hidden=true;});
 
 if(!KEY){semChave();}
 else{drawChips();carregar(true);}
