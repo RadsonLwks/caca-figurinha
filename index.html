@@ -114,10 +114,12 @@ const KEY=(window.GIPHY_KEY||"").trim();
 const API="https://api.giphy.com/v1/";
 const PAGE=24;
 const CACHE_MIN=30;
-const temas=["bom dia","boa noite","kkkk","sextou","obrigado","te amo","parabéns","triste","uau","bora"];
+const mes=new Date().getMonth();
+const epoca=mes===11?["feliz natal","feliz ano novo"]:mes===0?["feliz ano novo","férias"]:mes===1?["carnaval"]:mes===5?["são joão"]:[];
+const temas=epoca.concat(["bom dia","boa tarde","boa noite","kkkk","sextou","obrigado","te amo","parabéns","abraço","triste","uau","bora","cansado"]);
 const $=id=>document.getElementById(id);
 
-let modo={tipo:"alta",q:""},offset=0,itens=[],trendTerms=[];
+let modo={tipo:"alta",q:""},offset=0,itens=[];
 
 const cacheGet=k=>{try{const v=JSON.parse(localStorage.getItem("cf:"+k));if(v&&Date.now()-v.t<CACHE_MIN*60000)return v;}catch(e){}return null;};
 const cacheSet=(k,d)=>{try{localStorage.setItem("cf:"+k,JSON.stringify({t:Date.now(),d}));}catch(e){}};
@@ -138,7 +140,7 @@ async function api(path,params){
 }
 
 const drawChips=()=>{
-  const all=[["alta","","Em alta agora",true]].concat(trendTerms.slice(0,8).map(t=>["busca",t,t,true])).concat(temas.filter(t=>!trendTerms.includes(t)).map(t=>["busca",t,t,false]));
+  const all=[["alta","","Em alta agora",true]].concat(temas.map(t=>["busca",t,t,epoca.includes(t)]));
   $("chips").innerHTML="";
   all.forEach(([tipo,q,nome,hot])=>{
     const b=document.createElement("button");
@@ -186,10 +188,6 @@ async function carregar(novo){
   }
 }
 
-async function termos(){
-  try{const r=await api("trending/searches",{});trendTerms=(r.d.data||[]).filter(t=>typeof t==="string"&&t.length<=30);}catch(e){trendTerms=[];}
-  drawChips();
-}
 
 function semChave(){
   $("aviso").innerHTML='<div class="box"><h3>Falta a chave do GIPHY</h3><p>O site está pronto. Só precisa da chave grátis para buscar as figurinhas.</p><ol><li>Entre em developers.giphy.com e crie a sua conta.</li><li>Toque em Create an API Key, escolha API e depois Web.</li><li>Copie a chave que aparecer.</li><li>No GitHub, abra o arquivo config.js, cole a chave entre as aspas e salve.</li></ol></div>';
@@ -243,7 +241,7 @@ $("copy").addEventListener("click",async()=>{
 });
 
 if(!KEY){semChave();}
-else{drawChips();carregar(true);termos();}
+else{drawChips();carregar(true);}
 }
 </script>
 </body>
