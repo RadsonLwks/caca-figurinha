@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caça-figurinha</title>
+<meta name="description" content="As figurinhas mais famosas do momento, direto do GIPHY. Toque, salve e mande no WhatsApp. Grátis e sem cadastro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1c1a2b);--ink:light-dark(#1b1b1b,#fff7dc);--card:light-dark(#fff,#2a2740);--soft:light-dark(#fff6cf,#24213a);--pink:#ff3d7f;--line:light-dark(#1b1b1b,#fff7dc)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{padding:22px 0 18px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-family:"Baloo 2";font-weight:800;font-size:24px}
+.badge{display:inline-block;background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+h1{font-size:clamp(34px,6vw,56px);font-weight:800;margin-top:14px;max-width:16em}
+.lead{font-size:17px;max-width:36em;margin:10px 0 16px}
+form{display:flex;gap:8px;max-width:620px}
+form input{flex:1;font:700 16px Nunito,sans-serif;min-height:50px;padding:0 16px;border-radius:999px;border:3px solid var(--line);background:var(--card);color:var(--ink)}
+form button,.more{font:800 16px Nunito,sans-serif;min-height:50px;padding:0 22px;border-radius:999px;border:3px solid var(--pink);background:var(--pink);color:#fff;cursor:pointer}
+main{background:var(--soft);border-top:3px solid var(--line);padding:22px 0 40px;min-height:60vh}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+.chips button{flex:none;font:800 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
+.chips .hot::before{content:"🔥 "}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px;margin-bottom:12px}
+.head h2{font-size:clamp(26px,4vw,38px);font-weight:800}
+.head small{font-size:13px;opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.st{position:relative;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:8px;cursor:pointer;color:var(--ink);font:inherit;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;transition:transform .15s}
+.st:hover{transform:translateY(-3px) rotate(-1deg)}
+.st img{max-width:100%;max-height:100%;display:block}
+.rank{position:absolute;top:6px;left:6px;background:var(--pink);color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:2px 9px}
+.box{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px;max-width:720px}
+.box h3{font-size:24px;margin-bottom:6px}
+.box ol{margin:8px 0 0;padding-left:22px}
+.status{text-align:center;padding:24px 0;font-weight:700}
+.moreRow{text-align:center;margin-top:18px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+footer{padding:22px 0 30px;font-size:14px}
+footer p{margin:4px 0}
+.giphy{display:inline-flex;align-items:center;gap:8px;background:#121212;color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;text-decoration:none;font-size:15px}
+.giphy i{display:inline-block;width:14px;height:18px;background:linear-gradient(#00ff99,#00ccff,#9933ff,#ff6666,#fff35c);border-radius:2px}
+dialog{border:3px solid var(--line);border-radius:26px;padding:20px;width:min(460px,calc(100% - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,16,40,.55)}
+dialog .big{display:grid;place-items:center;min-height:220px;background:repeating-conic-gradient(light-dark(#eee,#333) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:16px}
+dialog .big img{max-width:100%;max-height:320px;display:block}
+dialog h3{text-align:center;font-size:22px;margin:10px 0 2px}
+.by{text-align:center;font-size:13px;opacity:.8;margin:0 0 12px}
+.acts{display:grid;gap:10px}
+.acts button,.acts a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:2px solid var(--line);font:800 16px Nunito,sans-serif;color:var(--ink);background:var(--card);text-decoration:none;cursor:pointer}
+.acts .main{background:#25d366;border-color:#25d366;color:#fff}
+.msg{text-align:center;font-size:14px;min-height:1.4em;margin:10px 0 0}
+.x{position:absolute;top:8px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--ink);font-size:28px;cursor:pointer}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.st{border-radius:14px;padding:4px}form button{padding:0 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <span class="logo">Caça-figurinha</span>
+    <span class="badge">Grátis e sem cadastro</span>
+  </div>
+  <h1>As figurinhas que todo mundo está mandando agora</h1>
+  <p class="lead">A gente caça no GIPHY o que está em alta. Toque numa figurinha e mande no WhatsApp.</p>
+  <form id="busca" role="search">
+    <input id="q" type="search" placeholder="Procure: bom dia, kkkk, sextou..." aria-label="Procurar figurinha" maxlength="50" autocomplete="off">
+    <button type="submit">Caçar</button>
+  </form>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="chips" id="chips" role="toolbar" aria-label="Temas"></div>
+    <div class="head">
+      <h2 id="titulo">Em alta agora</h2>
+      <small id="quando"></small>
+    </div>
+    <div id="aviso"></div>
+    <div class="grid" id="grid"></div>
+    <div class="status" id="status"></div>
+    <div class="moreRow"><button class="more" id="more" hidden>Ver mais</button></div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p><a class="giphy" href="https://giphy.com" target="_blank" rel="noopener"><i></i>Powered by GIPHY</a></p>
+  <p>Todas as figurinhas vêm do GIPHY e continuam lá. Toque numa delas para ver quem fez.</p>
+  <p>Mostramos só figurinhas com classificação livre.</p>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dtitle">
+  <button class="x" id="close" aria-label="Fechar">×</button>
+  <div class="big"><img id="dimg" alt=""></div>
+  <h3 id="dtitle"></h3>
+  <p class="by" id="dby"></p>
+  <div class="acts">
+    <button class="main" id="share">Mandar no WhatsApp</button>
+    <button id="copy">Copiar link</button>
+    <a id="giphyLink" href="https://giphy.com" target="_blank" rel="noopener">Abrir no GIPHY</a>
+  </div>
+  <p class="msg" id="msg"></p>
+</dialog>
+
+<script>
+{
+const KEY=(window.GIPHY_KEY||"").trim();
+const API="https://api.giphy.com/v1/";
+const PAGE=24;
+const CACHE_MIN=30;
+const temas=["bom dia","boa noite","kkkk","sextou","obrigado","te amo","parabéns","triste","uau","bora"];
+const $=id=>document.getElementById(id);
+
+let modo={tipo:"alta",q:""},offset=0,itens=[],trendTerms=[];
+
+const cacheGet=k=>{try{const v=JSON.parse(localStorage.getItem("cf:"+k));if(v&&Date.now()-v.t<CACHE_MIN*60000)return v;}catch(e){}return null;};
+const cacheSet=(k,d)=>{try{localStorage.setItem("cf:"+k,JSON.stringify({t:Date.now(),d}));}catch(e){}};
+
+async function api(path,params){
+  const u=new URL(API+path);
+  u.searchParams.set("api_key",KEY);
+  for(const [k,v] of Object.entries(params||{}))u.searchParams.set(k,v);
+  const ck=path+"?"+[...u.searchParams].filter(([k])=>k!=="api_key").map(p=>p.join("=")).join("&");
+  const c=cacheGet(ck);if(c)return {d:c.d,t:c.t};
+  const r=await fetch(u);
+  if(r.status===429)throw {code:"limite"};
+  if(r.status===401||r.status===403)throw {code:"chave"};
+  if(!r.ok)throw {code:"rede"};
+  const j=await r.json();
+  cacheSet(ck,j);
+  return {d:j,t:Date.now()};
+}
+
+const drawChips=()=>{
+  const all=[["alta","","Em alta agora",true]].concat(trendTerms.slice(0,8).map(t=>["busca",t,t,true])).concat(temas.filter(t=>!trendTerms.includes(t)).map(t=>["busca",t,t,false]));
+  $("chips").innerHTML="";
+  all.forEach(([tipo,q,nome,hot])=>{
+    const b=document.createElement("button");
+    b.textContent=nome;b.dataset.tipo=tipo;b.dataset.q=q;
+    if(hot)b.className="hot";
+    b.setAttribute("aria-pressed",String(modo.tipo===tipo&&modo.q===q));
+    $("chips").appendChild(b);
+  });
+};
+
+const hora=t=>new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+
+function card(s,i){
+  const b=document.createElement("button");
+  b.className="st";b.dataset.i=i;
+  b.setAttribute("aria-label",s.title||"Figurinha");
+  if(modo.tipo==="alta"&&i<3){const r=document.createElement("em");r.className="rank";r.style.fontStyle="normal";r.textContent="Top "+(i+1);b.appendChild(r);}
+  const im=document.createElement("img");
+  const fw=s.images&&s.images.fixed_width||{};
+  im.src=fw.webp||fw.url||"";im.alt="";im.loading="lazy";im.width=200;
+  b.appendChild(im);
+  return b;
+}
+
+async function carregar(novo){
+  if(novo){offset=0;itens=[];$("grid").innerHTML="";}
+  $("more").hidden=true;$("status").textContent="Caçando figurinhas...";
+  $("titulo").textContent=modo.tipo==="alta"?"Em alta agora":"Figurinhas de \u201c"+modo.q+"\u201d";
+  try{
+    const p={limit:PAGE,offset,rating:"g",bundle:"messaging_non_clips"};
+    let res;
+    if(modo.tipo==="alta"){p.country_code="BR";res=await api("stickers/trending",p);}
+    else{p.q=modo.q;p.lang="pt";res=await api("stickers/search",p);}
+    const novos=(res.d.data||[]).filter(s=>s.images);
+    const base=itens.length;
+    itens=itens.concat(novos);
+    novos.forEach((s,k)=>$("grid").appendChild(card(s,base+k)));
+    offset+=novos.length;
+    $("quando").textContent="Atualizado às "+hora(res.t);
+    $("status").textContent=itens.length?"":"Nenhuma figurinha achada. Tente outra palavra.";
+    const total=res.d.pagination&&res.d.pagination.total_count||0;
+    $("more").hidden=!(novos.length===PAGE&&offset<Math.min(total||500,500));
+  }catch(e){
+    $("status").textContent=e.code==="limite"?"Muita gente caçando agora. Tente de novo daqui a pouco.":e.code==="chave"?"A chave do GIPHY não foi aceita. Confira o arquivo config.js.":"Não deu para buscar agora. Confira a internet e tente de novo.";
+  }
+}
+
+async function termos(){
+  try{const r=await api("trending/searches",{});trendTerms=(r.d.data||[]).filter(t=>typeof t==="string"&&t.length<=30);}catch(e){trendTerms=[];}
+  drawChips();
+}
+
+function semChave(){
+  $("aviso").innerHTML='<div class="box"><h3>Falta a chave do GIPHY</h3><p>O site está pronto. Só precisa da chave grátis para buscar as figurinhas.</p><ol><li>Entre em developers.giphy.com e crie a sua conta.</li><li>Toque em Create an API Key, escolha API e depois Web.</li><li>Copie a chave que aparecer.</li><li>No GitHub, abra o arquivo config.js, cole a chave entre as aspas e salve.</li></ol></div>';
+  drawChips();
+}
+
+$("chips").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  modo={tipo:b.dataset.tipo,q:b.dataset.q};drawChips();
+  if(KEY)carregar(true);
+});
+$("busca").addEventListener("submit",e=>{
+  e.preventDefault();const q=$("q").value.trim().slice(0,50);if(!q)return;
+  modo={tipo:"busca",q};drawChips();if(KEY)carregar(true);
+});
+$("more").addEventListener("click",()=>carregar(false));
+
+let cur=null;
+const msg=t=>{$("msg").textContent=t;};
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest(".st");if(!b)return;
+  cur=itens[+b.dataset.i];if(!cur)return;
+  const o=cur.images.original||{},fw=cur.images.fixed_width||{};
+  $("dimg").src=o.webp||o.url||fw.url;$("dimg").alt=cur.title||"Figurinha";
+  $("dtitle").textContent=(cur.title||"Figurinha").replace(/\s*Sticker by .*$/i,"").replace(/\s*Sticker$/i,"")||"Figurinha";
+  const autor=cur.user&&cur.user.display_name||cur.username||"";
+  $("dby").textContent=autor?"Feita por "+autor+", no GIPHY":"Do GIPHY";
+  const link=/^https:\/\//.test(cur.url||"")?cur.url:"https://giphy.com";
+  $("giphyLink").href=link;
+  msg("");
+  $("dlg").showModal?$("dlg").showModal():$("dlg").setAttribute("open","");
+});
+$("close").addEventListener("click",()=>$("dlg").close());
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close();});
+
+$("share").addEventListener("click",async()=>{
+  if(!cur)return;
+  const link=$("giphyLink").href;
+  const o=cur.images.original||{};
+  try{
+    if(navigator.canShare&&o.url){
+      const r=await fetch(o.url);const blob=await r.blob();
+      const f=new File([blob],"figurinha.gif",{type:blob.type||"image/gif"});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});msg("Escolha o WhatsApp e a conversa.");return;}
+    }
+  }catch(e){if(e&&e.name==="AbortError")return;}
+  location.href="https://wa.me/?text="+encodeURIComponent("Olha essa figurinha: "+link);
+});
+$("copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText($("giphyLink").href);msg("Link copiado! Cole na conversa.");}catch(e){msg("Não consegui copiar aqui.");}
+});
+
+if(!KEY){semChave();}
+else{drawChips();carregar(true);termos();}
+}
+</script>
+</body>
+</html>
