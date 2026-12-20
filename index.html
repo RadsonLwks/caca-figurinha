@@ -50,6 +50,10 @@ footer p{margin:4px 0}
 #idade .bt{display:grid;gap:10px;margin-top:14px}
 #idade button,#idade a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:2px solid var(--line);font:800 16px Nunito,sans-serif;color:var(--ink);background:var(--card);text-decoration:none;cursor:pointer}
 #idade .sim{background:var(--pink);border-color:var(--pink);color:#fff}
+.pack{margin-bottom:22px}
+.packHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.packHead h3{font-size:24px}
+.baixar{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--ink);color:var(--bg);cursor:pointer}
 .giphy{display:inline-flex;align-items:center;gap:8px;background:#121212;color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;text-decoration:none;font-size:15px}
 .giphy i{display:inline-block;width:14px;height:18px;background:linear-gradient(#00ff99,#00ccff,#9933ff,#ff6666,#fff35c);border-radius:2px}
 dialog{border:3px solid var(--line);border-radius:26px;padding:20px;width:min(460px,calc(100% - 24px));background:var(--card);color:var(--ink)}
@@ -98,8 +102,8 @@ dialog h3{text-align:center;font-size:22px;margin:10px 0 2px}
   <div class="wrap">
     <div class="chips" id="chips" role="toolbar" aria-label="Temas"></div>
     <section id="nossas" hidden>
-      <div class="head"><h2>Feitas por nós</h2><small>Figurinhas do próprio Caça-figurinha</small></div>
-      <div class="grid" id="grid0"></div>
+      <div class="head"><h2>Feitas por nós</h2><small>Packs do próprio Caça-figurinha</small></div>
+      <div id="packs"></div>
       <div style="height:26px"></div>
     </section>
     <div class="head">
@@ -246,7 +250,7 @@ const abrir=e=>{
   $("dlg").showModal?$("dlg").showModal():$("dlg").setAttribute("open","");
 };
 $("grid").addEventListener("click",abrir);
-$("grid0").addEventListener("click",abrir);
+$("packs").addEventListener("click",e=>{const z=e.target.closest(".baixar");if(z){baixarPack(+z.dataset.p,z);return;}abrir(e);});
 $("close").addEventListener("click",()=>$("dlg").close());
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close();});
 
@@ -272,27 +276,58 @@ let ok18=false;try{ok18=localStorage.getItem(IDADE)==="sim";}catch(e){}
 if(!ok18){$("idade").hidden=false;$("maior").focus();}
 $("maior").addEventListener("click",()=>{try{localStorage.setItem(IDADE,"sim");}catch(e){}$("idade").hidden=true;});
 
-let nossas=[];
+let nossas=[],packs=[];
+const nomeBonito=s=>s.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim();
 async function carregarNossas(){
   const dono=location.hostname.split(".")[0],repo=location.pathname.split("/").filter(Boolean)[0];
   if(!/github\.io$/.test(location.hostname)||!dono||!repo)return;
   let lista=null;
-  const c=cacheGet("nossas");
+  const c=cacheGet("nossas2");
   if(c)lista=c.d;
   else{
     try{
-      const r=await fetch("https://api.github.com/repos/"+dono+"/"+repo+"/contents/figurinhas");
+      const r=await fetch("https://api.github.com/repos/"+dono+"/"+repo+"/git/trees/main?recursive=1");
       if(!r.ok)return;
-      lista=(await r.json()).filter(f=>f.type==="file"&&/\.(png|jpe?g|gif|webp)$/i.test(f.name)).map(f=>f.name);
-      cacheSet("nossas",lista);
+      lista=((await r.json()).tree||[]).filter(f=>f.type==="blob"&&/^figurinhas\/([^/]+\/)?[^/]+\.(png|jpe?g|gif|webp)$/i.test(f.path)).map(f=>f.path);
+      cacheSet("nossas2",lista);
     }catch(e){return;}
   }
   if(!lista||!lista.length)return;
-  const base=location.origin+"/"+repo+"/figurinhas/";
-  nossas=lista.map(n=>{const u=base+encodeURIComponent(n);return {nossa:true,title:n.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),url:u,images:{original:{url:u},fixed_width:{url:u}}};});
-  const g=$("grid0");g.innerHTML="";
-  nossas.forEach((s,k)=>{const b=document.createElement("button");b.className="st";b.dataset.o=k;b.setAttribute("aria-label",s.title);const im=document.createElement("img");im.src=s.images.fixed_width.url;im.alt="";im.loading="lazy";b.appendChild(im);g.appendChild(b);});
+  const base=location.origin+"/"+repo+"/";
+  const grupos={};
+  lista.forEach(path=>{const partes=path.split("/");const pk=partes.length===3?partes[1]:"";(grupos[pk]=grupos[pk]||[]).push(path);});
+  const nomes=Object.keys(grupos).sort((a,b)=>a===""?1:b===""?-1:a.localeCompare(b,"pt"));
+  const box=$("packs");box.innerHTML="";
+  nomes.forEach((pk,pi)=>{
+    const arqs=grupos[pk].sort();
+    const pack={nome:pk?nomeBonito(pk):"Avulsas",pasta:pk||"avulsas",itens:[]};
+    arqs.forEach(path=>{const u=base+path.split("/").map(encodeURIComponent).join("/");const s={nossa:true,title:nomeBonito(path.split("/").pop()),url:u,arquivo:path.split("/").pop(),images:{original:{url:u},fixed_width:{url:u}}};pack.itens.push(nossas.length);nossas.push(s);});
+    packs.push(pack);
+    const sec=document.createElement("div");sec.className="pack";
+    const h=document.createElement("div");h.className="packHead";
+    const h3=document.createElement("h3");h3.textContent=pack.nome+" ("+pack.itens.length+")";
+    const bt=document.createElement("button");bt.className="baixar";bt.dataset.p=pi;bt.textContent="Baixar o pack inteiro";
+    h.appendChild(h3);h.appendChild(bt);sec.appendChild(h);
+    const g=document.createElement("div");g.className="grid";
+    pack.itens.forEach(k=>{const s=nossas[k];const b=document.createElement("button");b.className="st";b.dataset.o=k;b.setAttribute("aria-label",s.title);const im=document.createElement("img");im.src=s.images.fixed_width.url;im.alt="";im.loading="lazy";b.appendChild(im);g.appendChild(b);});
+    sec.appendChild(g);box.appendChild(sec);
+  });
   $("nossas").hidden=false;
+}
+let zipLib=null;
+const carregaZip=()=>zipLib||(zipLib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";s.onload=()=>ok(window.JSZip);s.onerror=no;document.head.appendChild(s);}));
+async function baixarPack(pi,bt){
+  const pack=packs[pi];if(!pack)return;
+  const antes=bt.textContent;bt.disabled=true;bt.textContent="Preparando...";
+  try{
+    const JSZip=await carregaZip();const zip=new JSZip();
+    for(const k of pack.itens){const s=nossas[k];const r=await fetch(s.url);if(!r.ok)throw 0;zip.file(s.arquivo,await r.blob());}
+    const blob=await zip.generateAsync({type:"blob"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="pack-"+pack.pasta+".zip";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    bt.textContent="Baixado!";
+  }catch(e){bt.textContent="Não deu, tente de novo";}
+  setTimeout(()=>{bt.textContent=antes;bt.disabled=false;},3000);
 }
 carregarNossas();
 
