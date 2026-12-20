@@ -223,7 +223,8 @@ async function carregar(novo){
     else if(modo.tipo==="artista"){p.q=modo.q;p.limit=50;res=await api("stickers/search",p);}
     else{p.q=modo.q;p.lang="pt";res=await api("stickers/search",p);}
     const brutos=(res.d.data||[]).filter(s=>s.images);
-    const novos=modo.tipo==="artista"?brutos.filter(s=>s.user&&s.user.is_verified):brutos;
+    const vistos=new Set(itens.map(s=>s.id));
+    const novos=(modo.tipo==="artista"?brutos.filter(s=>s.user&&s.user.is_verified):brutos).filter(s=>{const ok=!vistos.has(s.id);vistos.add(s.id);return ok;});
     const base=itens.length;
     itens=itens.concat(novos);
     novos.forEach((s,k)=>$("grid").appendChild(card(s,base+k)));
