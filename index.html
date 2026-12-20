@@ -97,6 +97,11 @@ dialog h3{text-align:center;font-size:22px;margin:10px 0 2px}
 <main>
   <div class="wrap">
     <div class="chips" id="chips" role="toolbar" aria-label="Temas"></div>
+    <section id="nossas" hidden>
+      <div class="head"><h2>Feitas por nós</h2><small>Figurinhas do próprio Caça-figurinha</small></div>
+      <div class="grid" id="grid0"></div>
+      <div style="height:26px"></div>
+    </section>
     <div class="head">
       <h2 id="titulo">Em alta agora</h2>
       <small id="quando"></small>
@@ -110,7 +115,7 @@ dialog h3{text-align:center;font-size:22px;margin:10px 0 2px}
 
 <footer class="wrap">
   <p><a class="giphy" href="https://giphy.com" target="_blank" rel="noopener"><i></i>Powered by GIPHY</a></p>
-  <p>Todas as figurinhas vêm do GIPHY e continuam lá. Toque numa delas para ver quem fez.</p>
+  <p>As figurinhas em alta vêm do GIPHY e continuam lá. Toque numa delas para ver quem fez. As da parte "Feitas por nós" são do próprio site.</p>
   <p>Site para maiores de 18 anos. Pode ter humor adulto.</p>
 </footer>
 
@@ -226,19 +231,22 @@ $("more").addEventListener("click",()=>carregar(false));
 
 let cur=null;
 const msg=t=>{$("msg").textContent=t;};
-$("grid").addEventListener("click",e=>{
+const abrir=e=>{
   const b=e.target.closest(".st");if(!b)return;
-  cur=itens[+b.dataset.i];if(!cur)return;
+  cur=b.dataset.o!==undefined?nossas[+b.dataset.o]:itens[+b.dataset.i];if(!cur)return;
   const o=cur.images.original||{},fw=cur.images.fixed_width||{};
   $("dimg").src=o.webp||o.url||fw.url;$("dimg").alt=cur.title||"Figurinha";
   $("dtitle").textContent=(cur.title||"Figurinha").replace(/\s*Sticker by .*$/i,"").replace(/\s*Sticker$/i,"")||"Figurinha";
   const autor=cur.user&&cur.user.display_name||cur.username||"";
-  $("dby").textContent=autor?"Feita por "+autor+", no GIPHY":"Do GIPHY";
+  $("dby").textContent=cur.nossa?"Feita pelo Caça-figurinha":autor?"Feita por "+autor+", no GIPHY":"Do GIPHY";
   const link=/^https:\/\//.test(cur.url||"")?cur.url:"https://giphy.com";
   $("giphyLink").href=link;
+  $("giphyLink").textContent=cur.nossa?"Abrir imagem":"Abrir no GIPHY";
   msg("");
   $("dlg").showModal?$("dlg").showModal():$("dlg").setAttribute("open","");
-});
+};
+$("grid").addEventListener("click",abrir);
+$("grid0").addEventListener("click",abrir);
 $("close").addEventListener("click",()=>$("dlg").close());
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close();});
 
@@ -263,6 +271,30 @@ const IDADE="cf:18";
 let ok18=false;try{ok18=localStorage.getItem(IDADE)==="sim";}catch(e){}
 if(!ok18){$("idade").hidden=false;$("maior").focus();}
 $("maior").addEventListener("click",()=>{try{localStorage.setItem(IDADE,"sim");}catch(e){}$("idade").hidden=true;});
+
+let nossas=[];
+async function carregarNossas(){
+  const dono=location.hostname.split(".")[0],repo=location.pathname.split("/").filter(Boolean)[0];
+  if(!/github\.io$/.test(location.hostname)||!dono||!repo)return;
+  let lista=null;
+  const c=cacheGet("nossas");
+  if(c)lista=c.d;
+  else{
+    try{
+      const r=await fetch("https://api.github.com/repos/"+dono+"/"+repo+"/contents/figurinhas");
+      if(!r.ok)return;
+      lista=(await r.json()).filter(f=>f.type==="file"&&/\.(png|jpe?g|gif|webp)$/i.test(f.name)).map(f=>f.name);
+      cacheSet("nossas",lista);
+    }catch(e){return;}
+  }
+  if(!lista||!lista.length)return;
+  const base=location.origin+"/"+repo+"/figurinhas/";
+  nossas=lista.map(n=>{const u=base+encodeURIComponent(n);return {nossa:true,title:n.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),url:u,images:{original:{url:u},fixed_width:{url:u}}};});
+  const g=$("grid0");g.innerHTML="";
+  nossas.forEach((s,k)=>{const b=document.createElement("button");b.className="st";b.dataset.o=k;b.setAttribute("aria-label",s.title);const im=document.createElement("img");im.src=s.images.fixed_width.url;im.alt="";im.loading="lazy";b.appendChild(im);g.appendChild(b);});
+  $("nossas").hidden=false;
+}
+carregarNossas();
 
 if(!KEY){semChave();}
 else{drawChips();carregar(true);}
